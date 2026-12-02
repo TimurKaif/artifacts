@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -9,25 +10,33 @@ import (
 	"strings"
 
 	"github.com/TimurKaif/artifacts/config"
+	"github.com/TimurKaif/artifacts/internal/character"
 	"github.com/TimurKaif/artifacts/internal/commands"
 	"github.com/TimurKaif/artifacts/internal/transport"
 )
 
 func main() {
+	charFlag := flag.String("character", "", "имя персонажа (например, -character=Buba)")
+	flag.Parse()
+
 	cfg, err := config.NewConfigFromEnv()
 	if err != nil {
 		log.Fatalf("Ошибка конфигурации: %v", err)
 	}
-	client := transport.NewClient(cfg)
-	executor := commands.NewExecutor(client)
 
+	scanner := bufio.NewScanner(os.Stdin)
+	characterName := resolveCharacterName(*charFlag, scanner)
+
+	charState := character.NewState(characterName)
+	client := transport.NewClient(cfg)
+	executor := commands.NewExecutor(client, charState)
+
+	fmt.Printf("Персонаж: %s\n", characterName)
 	fmt.Println("Введите 'help' для списка команд")
 	fmt.Println()
 
 	executor.Status()
 	fmt.Println()
-
-	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
 		fmt.Print("> ")
@@ -79,6 +88,25 @@ func main() {
 		}
 
 		fmt.Println()
+	}
+}
+
+func resolveCharacterName(fromFlag string, scanner *bufio.Scanner) string {
+	name := strings.TrimSpace(fromFlag)
+	if name != "" {
+		return name
+	}
+
+	for {
+		fmt.Print("Введите имя персонажа: ")
+		if !scanner.Scan() {
+			log.Fatal("Не удалось прочитать имя персонажа")
+		}
+		name = strings.TrimSpace(scanner.Text())
+		if name != "" {
+			return name
+		}
+		fmt.Println("Нет персонажа. Нет игры. Пока...")
 	}
 }
 

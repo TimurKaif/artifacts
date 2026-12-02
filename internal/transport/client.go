@@ -26,7 +26,6 @@ func (t *AuthTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 type Client struct {
 	httpClient *http.Client
 	baseURL    string
-	character  string
 }
 
 type Response struct {
@@ -43,18 +42,17 @@ func NewClient(cfg config.Config) *Client {
 				Base:  http.DefaultTransport,
 			},
 		},
-		baseURL:   "https://api.artifactsmmo.com",
-		character: cfg.CharacterName,
+		baseURL: "https://api.artifactsmmo.com",
 	}
 }
 
-func (c *Client) GetCharacter() (*Response, error) {
-	url := fmt.Sprintf("%s/characters/%s", c.baseURL, c.character)
+func (c *Client) GetCharacter(character string) (*Response, error) {
+	url := fmt.Sprintf("%s/characters/%s", c.baseURL, character)
 	return c.doRequest("GET", url, nil)
 }
 
-func (c *Client) Move(x, y int) (*Response, error) {
-	url := fmt.Sprintf("%s/my/%s/action/move", c.baseURL, c.character)
+func (c *Client) Move(character string, x, y int) (*Response, error) {
+	url := fmt.Sprintf("%s/my/%s/action/move", c.baseURL, character)
 
 	type MoveRequest struct {
 		X int `json:"x"`
@@ -69,8 +67,8 @@ func (c *Client) Move(x, y int) (*Response, error) {
 	return c.doRequest("POST", url, jsonData)
 }
 
-func (c *Client) Attack(participants []string) (*Response, error) {
-	url := fmt.Sprintf("%s/my/%s/action/fight", c.baseURL, c.character)
+func (c *Client) Attack(character string, participants []string) (*Response, error) {
+	url := fmt.Sprintf("%s/my/%s/action/fight", c.baseURL, character)
 
 	type AttackRequest struct {
 		Participants []string `json:"participants,omitempty"`

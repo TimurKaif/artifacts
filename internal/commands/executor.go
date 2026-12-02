@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/TimurKaif/artifacts/internal/character"
 	"github.com/TimurKaif/artifacts/internal/transport"
 )
 
@@ -14,10 +15,14 @@ const defaultCooldownSeconds = 5
 
 type Executor struct {
 	client *transport.Client
+	char   *character.State
 }
 
-func NewExecutor(client *transport.Client) *Executor {
-	return &Executor{client: client}
+func NewExecutor(client *transport.Client, char *character.State) *Executor {
+	return &Executor{
+		client: client,
+		char:   char,
+	}
 }
 
 func checkResponse(resp *transport.Response) error {
