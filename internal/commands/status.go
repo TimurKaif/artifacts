@@ -6,7 +6,7 @@ import (
 )
 
 func (e *Executor) Status() {
-	resp, err := e.client.GetCharacter()
+	resp, err := e.client.GetCharacter(e.char.Name)
 	if err != nil {
 		e.handleError(err)
 		return
@@ -25,7 +25,15 @@ func (e *Executor) Status() {
 		return
 	}
 
-	fmt.Printf("Персонаж: %s\n", wrapper.Data.Name)
-	fmt.Printf("Позиция: X=%d, Y=%d\n", wrapper.Data.X, wrapper.Data.Y)
-	fmt.Printf("Жизни: %d\n", wrapper.Data.HP)
+	if wrapper.Data.Name != "" {
+		e.char.Name = wrapper.Data.Name
+	}
+	e.char.SetPosition(wrapper.Data.X, wrapper.Data.Y)
+	e.char.SetHP(wrapper.Data.HP)
+	e.char.SetStatus("idle")
+
+	fmt.Printf("Персонаж: %s\n", e.char.Name)
+	fmt.Printf("Позиция: X=%d, Y=%d\n", e.char.X, e.char.Y)
+	fmt.Printf("Жизни: %d\n", e.char.HP)
+	fmt.Printf("Статус: %s\n", e.char.Status)
 }
